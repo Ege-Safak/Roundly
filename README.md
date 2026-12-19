@@ -14,6 +14,8 @@
 
 Roundly adds rounded corners to your wallpaper and hides your Mac’s notch against a black menu bar.
 
+Roundly saves the changes directly to a new wallpaper, so it never needs to run in the background.
+
 1. Pick your options and click **Choose Images**. Roundly saves a PNG beside each original.
 2. In **System Settings → Wallpaper**, choose the new PNG and use **Fill Screen** with the image centered.
 
