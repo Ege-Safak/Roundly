@@ -1,12 +1,12 @@
 import QuartzCore
 import SwiftUI
 
-package struct WallpaperOptions: Equatable, Sendable {
-    package let roundTopCorners: Bool
-    package let roundBottomCorners: Bool
-    package let hideMenuBar: Bool
+public struct WallpaperOptions: Equatable, Sendable {
+    public var roundTopCorners: Bool
+    public var roundBottomCorners: Bool
+    public var hideMenuBar: Bool
 
-    package init(roundTopCorners: Bool = true, roundBottomCorners: Bool = true, hideMenuBar: Bool = true) {
+    public init(roundTopCorners: Bool = true, roundBottomCorners: Bool = true, hideMenuBar: Bool = true) {
         self.roundTopCorners = roundTopCorners
         self.roundBottomCorners = roundBottomCorners
         self.hideMenuBar = hideMenuBar
@@ -15,13 +15,17 @@ package struct WallpaperOptions: Equatable, Sendable {
 
 /// The part of the source visible in centered Fill Screen.
 struct WallpaperMask {
+    fileprivate let crop: CGRect
     let top: CGFloat
     let bottom: CGFloat
     private let options: WallpaperOptions
     private let innerLeft, innerRight, innerTop, innerBottom: CGFloat
-    private let path: CGPath
+    fileprivate let path: CGPath
 
     init(width: Int, height: Int, display: DisplayGeometry, options: WallpaperOptions = .init()) {
+        // A hidden menu bar must not blacken a fractional row at the top of a tall crop.
+        var options = options
+        if display.menuBar == 0 { options.hideMenuBar = false }
         self.options = options
         let w = CGFloat(width), h = CGFloat(height)
         // Keep the Fill Screen ratio as a fraction until the last division.
@@ -33,10 +37,12 @@ struct WallpaperMask {
         let visibleWidth = sourcePixels(display.width)
         let left = (w - visibleWidth) / 2
         let halfHeight = display.height / 2
+        crop = CGRect(x: left, y: h / 2 - sourcePixels(halfHeight),
+                      width: visibleWidth, height: sourcePixels(display.height))
         // Measure both edges from the center. Only the black bar needs whole rows.
         top = options.hideMenuBar
             ? ceil(h / 2 - sourcePixels(halfHeight - display.menuBar))
-            : h / 2 - sourcePixels(halfHeight)
+            : crop.minY
         bottom = h / 2 + sourcePixels(halfHeight)
         let rect = CGRect(x: left, y: top, width: visibleWidth, height: max(0, bottom - top))
         let radius = sourcePixels(display.cornerRadius)
@@ -92,5 +98,34 @@ struct WallpaperMask {
                 pixels.applyMask(at: row * pixels.width + column, keeping: fraction)
             }
         }
+    }
+}
+
+extension DisplayGeometry {
+    public var aspectRatio: CGFloat { width / height }
+
+    /// Use one transform for the original image and its mask, even when ImageIO
+    /// rounds the downsampled thumbnail to a slightly different aspect ratio.
+    public func previewLayout(for size: CGSize?, in bounds: CGRect,
+                              options: WallpaperOptions) -> (imageRect: CGRect, mask: CGPath) {
+        let size = size ?? CGSize(width: width, height: height)
+        guard let w = Int(exactly: size.width), let h = Int(exactly: size.height),
+              w > 0, h > 0, !bounds.isEmpty else { return (.zero, CGMutablePath()) }
+        let mask = WallpaperMask(width: w, height: h, display: self, options: options)
+        guard mask.bottom > mask.top else { return (.zero, CGMutablePath()) }
+        var path = mask.path
+        let rect = CGRect(x: mask.crop.minX, y: mask.top, width: mask.crop.width, height: mask.bottom - mask.top)
+        let halves = rect.divided(atDistance: rect.height / 2, from: .minYEdge)
+        if !options.roundTopCorners {
+            path = path.union(CGPath(rect: halves.slice, transform: nil))
+        }
+        if !options.roundBottomCorners {
+            path = path.union(CGPath(rect: halves.remainder, transform: nil))
+        }
+        var transform = CGAffineTransform(translationX: bounds.minX, y: bounds.minY)
+            .scaledBy(x: bounds.width / mask.crop.width, y: bounds.height / mask.crop.height)
+            .translatedBy(x: -mask.crop.minX, y: -mask.crop.minY)
+        let imageRect = CGRect(origin: .zero, size: size).applying(transform)
+        return (imageRect, path.copy(using: &transform) ?? CGMutablePath())
     }
 }

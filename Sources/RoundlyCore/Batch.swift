@@ -1,24 +1,24 @@
 import Foundation
 
 extension WallpaperProcessor {
-    package enum Message: Sendable {
+    public enum Message: Sendable {
         case saved(String)
         case note(String)
         case error(String)
 
-        package var text: String {
+        public var text: String {
             switch self {
             case .saved(let text), .note(let text), .error(let text): return text
             }
         }
 
-        package var isError: Bool {
+        public var isError: Bool {
             if case .error = self { return true }
             return false
         }
     }
 
-    package func run(_ inputs: [URL], directory: URL? = nil) -> [Message] {
+    public func run(_ inputs: [URL], directory: URL? = nil) -> [Message] {
         var messages = [Message]()
         for input in inputs {
             do {

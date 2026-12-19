@@ -1,0 +1,164 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BB0000000000000000000001 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001; };
+		BB0000000000000000000002 /* OptionsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002; };
+		BB0000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003; };
+		BB0000000000000000000004 /* Privacy.txt in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000004; };
+		BB0000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005; };
+		BB0000000000000000000006 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000006; };
+		BB0000000000000000000007 /* RoundlyCore in Frameworks */ = {isa = PBXBuildFile; productRef = DD0000000000000000000002; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA0000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		AA0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsWindow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text; path = Privacy.txt; sourceTree = "<group>"; };
+		AA0000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AA0000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		AA0000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Roundly.entitlements; sourceTree = "<group>"; };
+		AA0000000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Roundly.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+		CC0000000000000000000001 /* Project */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = 1; };
+			buildConfigurationList = FF0000000000000000000001;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			knownRegions = (en, Base);
+			mainGroup = CC0000000000000000000002;
+			packageReferences = (DD0000000000000000000001,);
+			productRefGroup = CC0000000000000000000005;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (CC0000000000000000000006,);
+		};
+		CC0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (CC0000000000000000000003, CC0000000000000000000004, AA0000000000000000000006, CC0000000000000000000005);
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000003 = {
+			isa = PBXGroup;
+			children = (AA0000000000000000000001, AA0000000000000000000002);
+			name = Roundly;
+			path = Sources/Roundly;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000004 = {
+			isa = PBXGroup;
+			children = (AA0000000000000000000003, AA0000000000000000000004, AA0000000000000000000005, AA0000000000000000000007, AA0000000000000000000008);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000005 = {isa = PBXGroup; children = (AA0000000000000000000009,); name = Products; sourceTree = "<group>"; };
+		CC0000000000000000000006 /* Roundly */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF0000000000000000000002;
+			buildPhases = (EE0000000000000000000001, EE0000000000000000000002, EE0000000000000000000003);
+			buildRules = ();
+			dependencies = ();
+			name = Roundly;
+			packageProductDependencies = (DD0000000000000000000002,);
+			productName = Roundly;
+			productReference = AA0000000000000000000009;
+			productType = "com.apple.product-type.application";
+		};
+
+		DD0000000000000000000001 = {isa = XCLocalSwiftPackageReference; relativePath = "."; };
+		DD0000000000000000000002 = {isa = XCSwiftPackageProductDependency; package = DD0000000000000000000001; productName = RoundlyCore; };
+
+		EE0000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (BB0000000000000000000001, BB0000000000000000000002);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE0000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (BB0000000000000000000007,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE0000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (BB0000000000000000000003, BB0000000000000000000004, BB0000000000000000000005, BB0000000000000000000006);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		FF0000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (FF0000000000000000000003, FF0000000000000000000004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FF0000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (FF0000000000000000000005, FF0000000000000000000006); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FF0000000000000000000003 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		FF0000000000000000000005 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Resources/Roundly.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				INFOPLIST_FILE = Resources/Info.plist;
+				MARKETING_VERSION = 0.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.egesafak.Roundly;
+				PRODUCT_NAME = Roundly;
+			};
+			name = Debug;
+		};
+		FF0000000000000000000004 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				DEAD_CODE_STRIPPING = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
+			};
+			name = Release;
+		};
+		FF0000000000000000000006 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Resources/Roundly.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				INFOPLIST_FILE = Resources/Info.plist;
+				MARKETING_VERSION = 0.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.egesafak.Roundly;
+				PRODUCT_NAME = Roundly;
+			};
+			name = Release;
+		};
+	};
+	rootObject = CC0000000000000000000001;
+}

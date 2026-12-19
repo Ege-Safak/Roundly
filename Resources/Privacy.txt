@@ -1,0 +1,5 @@
+Roundly processes your images on your Mac. It uses your main display’s dimensions and menu bar height to fit the wallpaper.
+
+Roundly collects no personal data, uses no analytics or tracking, and sends nothing to a server. It keeps no history of your selections.
+
+Your originals stay unchanged. Roundly saves PNG copies in the folder you choose. You can delete those copies in Finder at any time.

@@ -1,12 +1,10 @@
 import Foundation
-import ImageIO
-import UniformTypeIdentifiers
 
-package struct WallpaperProcessor: Sendable {
+public struct WallpaperProcessor: Sendable {
     let display: DisplayGeometry
     let options: WallpaperOptions
 
-    package init(display: DisplayGeometry, options: WallpaperOptions = .init()) {
+    public init(display: DisplayGeometry, options: WallpaperOptions = .init()) {
         self.display = display
         self.options = options
     }
@@ -18,54 +16,29 @@ package struct WallpaperProcessor: Sendable {
 
     /// Work on one image at a time so large batches do not retain decoded images.
     func process(_ input: URL, directory: URL? = nil) throws -> Output {
-        try autoreleasepool {
-            guard let source = CGImageSourceCreateWithURL(input as CFURL, nil),
-                  let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-                throw Failure("Could not decode this image.")
-            }
-            let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
-            let rawOrientation = properties[kCGImagePropertyOrientation] as? UInt32 ?? 1
-            let orientation = CGImagePropertyOrientation(rawValue: rawOrientation) ?? .up
-            let xDPI = properties[kCGImagePropertyDPIWidth]
-            let yDPI = properties[kCGImagePropertyDPIHeight]
-            var metadata: [CFString: Any] = [kCGImagePropertyOrientation: 1]
-            metadata[kCGImagePropertyDPIWidth] = orientation.swapsAxes ? yDPI : xDPI
-            metadata[kCGImagePropertyDPIHeight] = orientation.swapsAxes ? xDPI : yDPI
+        // Limit the lifetime of ImageIO's full-size buffers to one stage at a time.
+        var frame = try autoreleasepool { try ImageSource(input).firstFrame() }
+        let mask = WallpaperMask(width: frame.pixels.width, height: frame.pixels.height,
+                                 display: display, options: options)
+        mask.apply(to: &frame.pixels)
 
-            var pixels = try Pixels(image, orientation: orientation)
-            let mask = WallpaperMask(width: pixels.width, height: pixels.height, display: display, options: options)
-            mask.apply(to: &pixels)
+        let folder = directory ?? input.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let temporary = folder.appendingPathComponent(".\(UUID().uuidString).png")
+        defer { try? FileManager.default.removeItem(at: temporary) }
 
-            let folder = directory ?? input.deletingLastPathComponent()
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let temporary = folder.appendingPathComponent(".\(UUID().uuidString).png")
-            defer { try? FileManager.default.removeItem(at: temporary) }
-
-            try encode(pixels, to: temporary, metadata: metadata)
-            try verify(temporary, against: pixels)
-            let stem = input.deletingPathExtension().lastPathComponent + "-roundly"
-            let url = try moveToUnusedName(temporary, in: folder, stem: stem)
-            return Output(url: url, usedFirstFrame: CGImageSourceGetCount(source) > 1)
-        }
-    }
-
-    private func encode(_ pixels: Pixels, to url: URL, metadata: [CFString: Any]) throws {
-        guard let destination = CGImageDestinationCreateWithURL(
-            url as CFURL, UTType.png.identifier as CFString, 1, nil
-        ) else {
-            throw Failure("Cannot write in \(url.deletingLastPathComponent().path).")
-        }
-        CGImageDestinationAddImage(destination, try pixels.makeImage(), metadata as CFDictionary)
-        guard CGImageDestinationFinalize(destination) else { throw Failure("PNG encoding failed.") }
+        try autoreleasepool { try PNGEncoder.write(frame.pixels, to: temporary, metadata: frame.metadata) }
+        try autoreleasepool { try verify(temporary, against: frame.pixels) }
+        let stem = input.deletingPathExtension().lastPathComponent + "-roundly"
+        let url = try moveToUnusedName(temporary, in: folder, stem: stem)
+        return Output(url: url, usedFirstFrame: frame.hasMultipleFrames)
     }
 
     private func verify(_ url: URL, against expected: Pixels) throws {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
-              let decoded = try? Pixels(image),
+        guard let decoded = try? ImageSource(url).pixels(),
               decoded.width == expected.width, decoded.height == expected.height,
               decoded.bits == expected.bits, decoded.colors == expected.colors,
-              decoded.hasAlpha == expected.hasAlpha, decoded.values == expected.values else {
+              decoded.hasAlpha == expected.hasAlpha, decoded.bytes == expected.bytes else {
             throw Failure("PNG pixel verification failed. No output was kept.")
         }
         guard expected.space.copyICCData() == decoded.space.copyICCData() else {

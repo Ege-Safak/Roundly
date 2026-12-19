@@ -7,14 +7,14 @@ struct Failure: LocalizedError {
 }
 
 /// All measurements are in backing pixels on the primary display.
-package struct DisplayGeometry: Sendable {
+public struct DisplayGeometry: Sendable {
     let width: CGFloat
     let height: CGFloat
     let menuBar: CGFloat
     let cornerRadius: CGFloat
 
     @MainActor
-    package static func current() throws -> Self {
+    public static func current() throws -> Self {
         guard let screen = NSScreen.screens.first else {
             throw Failure("No active display was found. Run Roundly from your macOS desktop.")
         }

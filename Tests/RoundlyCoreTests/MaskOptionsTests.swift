@@ -29,13 +29,27 @@ final class MaskOptionsTests: XCTestCase {
         var pixels = try whiteImage(320, 169)
         let barOnly = WallpaperOptions(roundTopCorners: false, roundBottomCorners: false)
         WallpaperMask(width: 320, height: 169, display: hidden, options: barOnly).apply(to: &pixels)
-        XCTAssertTrue(pixels.values.allSatisfy { $0 == 255 })
+        XCTAssertTrue(pixels.bytes.allSatisfy { $0 == 255 })
 
         let display = try DisplayGeometry(
             size: CGSize(width: 3840, height: 2160), scale: 2, topInset: 30, safeAreaTop: 0
         )
         // Half a cropped row plus 56.5 rows of menu bar.
         XCTAssertEqual(WallpaperMask(width: 3616, height: 2035, display: display).top, 57)
+    }
+
+    func testAutoHiddenMenuBarLeavesFractionalCropUntouched() throws {
+        let hidden = try DisplayGeometry(
+            size: CGSize(width: 320, height: 180), scale: 1, topInset: 0, safeAreaTop: 0
+        )
+        let barOnly = WallpaperOptions(roundTopCorners: false, roundBottomCorners: false)
+        var pixels = try whiteImage(341, 405)
+        let mask = WallpaperMask(width: 341, height: 405, display: hidden, options: barOnly)
+        mask.apply(to: &pixels)
+        XCTAssertTrue(pixels.bytes.allSatisfy { $0 == 255 })
+        let frame = CGRect(x: 0, y: 0, width: 320, height: 180)
+        let preview = hidden.previewLayout(for: CGSize(width: 341, height: 405), in: frame, options: barOnly).mask
+        XCTAssertEqual(preview.boundingBoxOfPath.minY, frame.minY, accuracy: 0.001)
     }
 
     func testAllModesAtScreenEdgesAndFractionalCrops() throws {
@@ -72,24 +86,24 @@ final class MaskOptionsTests: XCTestCase {
             let info = "\(width)×\(height), bar end \(barEnd), \(options)"
             let first = options.hideMenuBar ? barEnd : Int(floor(crop.minY))
             XCTAssertEqual(mask.top, options.hideMenuBar ? CGFloat(barEnd) : crop.minY, accuracy: 0.00001, info)
-            func value(_ x: Int, _ y: Int) -> UInt16 { pixels.values[y * width + x] }
+            func value(_ x: Int, _ y: Int) -> UInt8 { pixels.bytes[y * width + x] }
 
             // Neither the bar nor a fractional crop may darken the top center when unchecked.
             XCTAssertTrue((0...last).allSatisfy { y in
                 value(center, y) == (options.hideMenuBar && y < barEnd ? 0 : 255)
             }, info)
             if options.hideMenuBar {
-                XCTAssertTrue(pixels.values.prefix(width * barEnd).allSatisfy { $0 == 0 }, info)
+                XCTAssertTrue(pixels.bytes.prefix(width * barEnd).allSatisfy { $0 == 0 }, info)
             } else {
-                XCTAssertTrue(pixels.values.prefix(width * first).allSatisfy { $0 == 255 }, info)
+                XCTAssertTrue(pixels.bytes.prefix(width * first).allSatisfy { $0 == 255 }, info)
             }
             for x in [left, right] {
                 XCTAssertEqual(value(x, first), options.roundTopCorners ? 0 : 255, info)
                 XCTAssertEqual(value(x, middle), 255, info)
                 XCTAssertEqual(value(x, last), options.roundBottomCorners ? 0 : 255, info)
             }
-            let visibleTop = pixels.values[(first * width)..<(middle * width)]
-            let visibleBottom = pixels.values[(middle * width)..<((last + 1) * width)]
+            let visibleTop = pixels.bytes[(first * width)..<(middle * width)]
+            let visibleBottom = pixels.bytes[(middle * width)..<((last + 1) * width)]
             for (region, rounded) in [(visibleTop, options.roundTopCorners), (visibleBottom, options.roundBottomCorners)] {
                 if rounded {
                     XCTAssertTrue(region.contains { 0 < $0 && $0 < 255 }, "Missing antialiasing: \(info)")
@@ -98,7 +112,7 @@ final class MaskOptionsTests: XCTestCase {
                 }
             }
             if !options.roundBottomCorners {
-                XCTAssertTrue(pixels.values.suffix(from: middle * width).allSatisfy { $0 == 255 }, info)
+                XCTAssertTrue(pixels.bytes.suffix(from: middle * width).allSatisfy { $0 == 255 }, info)
             }
         }
     }
@@ -114,8 +128,8 @@ final class MaskOptionsTests: XCTestCase {
             .apply(to: &visible)
         let offset = 60 * original.width
         let end = 80 * original.width
-        XCTAssertTrue(visible.values[..<end].elementsEqual(original.values[offset..<(offset + end)]))
-        XCTAssertTrue(visible.values.suffix(end).elementsEqual(original.values.suffix(end)))
+        XCTAssertTrue(visible.bytes[..<end].elementsEqual(original.bytes[offset..<(offset + end)]))
+        XCTAssertTrue(visible.bytes.suffix(end).elementsEqual(original.bytes.suffix(end)))
     }
 }
 
