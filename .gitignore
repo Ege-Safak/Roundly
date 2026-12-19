@@ -7,3 +7,6 @@ xcuserdata/
 *.xcuserstate
 *.dSYM/
 *.app/
+
+# Local App Store listings and screenshots
+/Store/
